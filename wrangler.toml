@@ -1,0 +1,12 @@
+name = "profile-mirror-proxy"
+main = "src/index.ts"
+compatibility_date = "2024-01-01"
+
+[[kv_namespaces]]
+binding = "RATE_LIMIT"
+id = "PLACEHOLDER_KV_ID"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "profile-mirror-logs"
+database_id = "PLACEHOLDER_D1_ID"
