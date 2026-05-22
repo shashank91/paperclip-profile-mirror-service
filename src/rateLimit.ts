@@ -3,6 +3,9 @@ export interface RateLimitResult {
   retryAfterSeconds?: number;
 }
 
+// In-memory fallback for local dev when KV is unavailable
+const memoryStore = new Map<string, { count: number; expires: number }>();
+
 function todayKey(userId: string): string {
   const now = new Date();
   const yyyy = now.getUTCFullYear();
@@ -19,7 +22,7 @@ function secondsUntilMidnight(): number {
   return Math.ceil((midnight.getTime() - now.getTime()) / 1000);
 }
 
-export async function checkRateLimit(
+async function checkKvRateLimit(
   kv: KVNamespace,
   userId: string,
   dailyLimit: number,
@@ -32,7 +35,37 @@ export async function checkRateLimit(
     return { allowed: false, retryAfterSeconds: secondsUntilMidnight() };
   }
 
-  // Increment and set TTL so the key expires at midnight UTC + buffer.
   await kv.put(key, String(current + 1), { expirationTtl: 86400 });
   return { allowed: true };
+}
+
+function checkMemoryRateLimit(userId: string, dailyLimit: number): RateLimitResult {
+  const key = todayKey(userId);
+  const entry = memoryStore.get(key);
+  const now = Date.now();
+
+  if (entry && entry.expires > now) {
+    if (entry.count >= dailyLimit) {
+      return { allowed: false, retryAfterSeconds: secondsUntilMidnight() };
+    }
+    entry.count++;
+    return { allowed: true };
+  }
+
+  memoryStore.set(key, {
+    count: 1,
+    expires: new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate() + 1)).getTime(),
+  });
+  return { allowed: true };
+}
+
+export async function checkRateLimit(
+  kv: KVNamespace | undefined,
+  userId: string,
+  dailyLimit: number,
+): Promise<RateLimitResult> {
+  if (kv) {
+    return checkKvRateLimit(kv, userId, dailyLimit);
+  }
+  return checkMemoryRateLimit(userId, dailyLimit);
 }

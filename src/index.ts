@@ -4,8 +4,8 @@ import { callOpenAI } from './openai';
 import { logAnalysis, estimateCost } from './logger';
 
 export interface Env {
-  RATE_LIMIT: KVNamespace;
-  DB: D1Database;
+  RATE_LIMIT?: KVNamespace;
+  DB?: D1Database;
   OPENAI_API_KEY: string;
   COGNITO_USER_POOL_ID: string;
   AWS_REGION: string;
