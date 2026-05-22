@@ -2,11 +2,13 @@ name = "profile-mirror-proxy"
 main = "src/index.ts"
 compatibility_date = "2024-01-01"
 
+# KV and D1 bindings are optional for local dev (code falls back to in-memory/console)
+# Uncomment and set real IDs when deploying to Cloudflare:
 [[kv_namespaces]]
 binding = "RATE_LIMIT"
-id = "PLACEHOLDER_KV_ID"
-
+id = "32443a1089e043f586052798b76a80d5"
+#
 [[d1_databases]]
 binding = "DB"
 database_name = "profile-mirror-logs"
-database_id = "PLACEHOLDER_D1_ID"
+database_id = "7309f403-6616-4773-a67a-ef207d2547a4"
